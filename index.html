@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تطبيق جدول الضرب</title>
+
+<style>
+:root{
+  --main:#4f46e5;
+  --accent:#22c55e;
+  --bg:#0f172a;
+  --card:#111827;
+  --text:#f9fafb;
+  --muted:#94a3b8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Cairo",Tahoma,Arial;
+  background:linear-gradient(135deg,#a7f3d0,#bfdbfe,#fde68a);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+.app{
+  width:100%;
+  max-width:420px;
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+  margin-bottom:20px;
+}
+header{
+  text-align:center;
+  margin-bottom:15px;
+}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:5px 0 0;color:var(--muted)}
+.stats{display:flex;justify-content:space-between;margin:10px 0 20px}
+.stat{background:#020617;padding:10px 12px;border-radius:12px;font-size:.9rem}
+.question-box{background:#020617;border-radius:16px;padding:20px;text-align:center}
+.question{font-size:1.8rem;margin-bottom:20px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.option{
+  background:#1e293b;
+  border:none;
+  border-radius:16px;
+  padding:16px;
+  font-size:1.2rem;
+  color:var(--text);
+  cursor:pointer;
+  transition:.25s;
+}
+button.table-btn{
+  background:linear-gradient(145deg,#60a5fa,#818cf8);
+  box-shadow:0 5px 0 #3730a3,0 8px 16px rgba(0,0,0,.3);
+  font-size:1.3rem;
+  padding:12px;
+}
+button.table-btn:active{
+  transform:translateY(6px);
+  box-shadow:0 2px 0 #3730a3;
+}
+button.option:hover{transform:scale(1.04)}
+button.correct{background:var(--accent)}
+button.wrong{background:#ef4444}
+.footer{text-align:center;margin-top:15px}
+.footer button{
+  background:var(--main);
+  border:none;
+  border-radius:14px;
+  padding:12px 20px;
+  font-size:1rem;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* اللعبة والشهادة فوق الصفحة الرئيسية */
+#game{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:10;
+}
+#certificate{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:20;
+}
+</style>
+</head>
+<body>
+
+<!-- الصفحة الرئيسية ثابتة -->
+<div class="app" id="home">
+  <header>
+    <img src="images/صورة24.png" alt="شعار المدرسة" style="width:200px;height:100px;margin-bottom:10px" />
+    <img src="images/Amjad-Qurtoba-National-Schools.png" alt="شعار المدرسة" style="width:100px;margin-bottom:10px" />
+    <img src="images/WhatsApp Image 2026-02-06 at 16.31.07.jpeg" alt="شعار المدرسة" style="width:120px;margin-bottom:10px" />
+
+    <h1>تطبيق جدول الضرب</h1>
+    <p>شركة عطاء التعليمية – مدارس أمجاد قرطبة</p>
+    <p>القسم الابتدائي – إشراف: الأستاذ محمود خطاب</p>
+        <p>إعداد الطالب : أنس عسيري    </p>
+  </header>
+
+  <div class="question-box" style="margin-top:20px">
+    <p style="margin-bottom:10px">اختر جدول الضرب</p>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+      <button class="option table-btn" onclick="selectTable(1)">1️⃣</button>
+      <button class="option table-btn" onclick="selectTable(2)">2️⃣</button>
+      <button class="option table-btn" onclick="selectTable(3)">3️⃣</button>
+      <button class="option table-btn" onclick="selectTable(4)">4️⃣</button>
+      <button class="option table-btn" onclick="selectTable(5)">5️⃣</button>
+      <button class="option table-btn" onclick="selectTable(6)">6️⃣</button>
+      <button class="option table-btn" onclick="selectTable(7)">7️⃣</button>
+      <button class="option table-btn" onclick="selectTable(8)">8️⃣</button>
+      <button class="option table-btn" onclick="selectTable(9)">9️⃣</button>
+      <button class="option table-btn" onclick="selectTable(10)">🔟</button>
+    </div>
+  </div>
+</div>
+
+<!-- اللعبة تظهر فوق الصفحة الرئيسية -->
+<div class="app" id="game" style="display:none">
+  <header>
+    <h1>🎯 تحدي جدول الضرب</h1>
+    <p>اختار الإجابة الصحيحة</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat">السؤال: <span id="qNum">1</span></div>
+    <div class="stat">الدرجة: <span id="score">0</span></div>
+  </div>
+
+  <div class="question-box">
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="footer">
+    <button onclick="nextQuestion()">التالي</button>
+  </div>
+</div>
+
+<!-- شهادة الشكر تظهر فوق كل شيء -->
+<div class="app" id="certificate" style="display:none;text-align:center">
+  <img src="school-logo.png" style="width:120px;margin-bottom:10px" />
+  <h2>🎓 شهادة شكر وتقدير</h2>
+  <p>تتقدم مدارس <strong>أمجاد قرطبة</strong></p>
+  <p>بخالص الشكر للطالب / </p>
+  <h3 style="margin:10px 0">⭐ أحسنت الأداء ⭐</h3>
+  <p>وحصلت على درجة</p>
+  <h1 id="finalScore" style="color:#22c55e"></h1>
+  <p style="margin-top:20px"> </p>
+  <strong> </strong>
+  <div style="margin-top:15px">
+    <img src="images/عطاااااء.jpg" alt="" style="width:100px" />
+  </div>
+</div>
+
+<!-- الأصوات -->
+<audio id="soundCorrect" src="correct.mp3"></audio>
+<audio id="soundWrong" src="wrong.mp3"></audio>
+<audio id="bgSound" src="images/audio/pupg.mp3" autoplay loop></audio>
+
+<script>
+let score = 0;
+let qNumber = 1;
+let correctAnswer = 0;
+let table = 1;
+let questions = [];
+
+function selectTable(t){
+  table = t;
+  questions = [];
+  for(let i=1;i<=10;i++) questions.push(i);
+  questions.sort(()=>Math.random()-0.5);
+  score = 0;
+  qNumber = 1;
+  document.getElementById("score").textContent = score;
+  document.getElementById("qNum").textContent = qNumber;
+  generateQuestion();
+  document.getElementById("game").style.display="block";
+  document.getElementById("bgSound").play();
+}
+
+function generateQuestion(){
+  if(questions.length===0){
+    document.getElementById("game").style.display="none";
+    document.getElementById("certificate").style.display="block";
+    document.getElementById("finalScore").textContent = score + " / 10";
+    return;
+  }
+  const b = questions.pop();
+  correctAnswer = table * b;
+  document.getElementById("question").textContent = `${table} × ${b} = ؟`;
+
+  const options = new Set([correctAnswer]);
+  while(options.size < 4){
+    options.add(correctAnswer + Math.floor(Math.random()*10)+1);
+  }
+
+  const container = document.getElementById("options");
+  container.innerHTML = "";
+  [...options].sort(()=>Math.random()-0.5).forEach(val=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = val;
+    btn.onclick = ()=>checkAnswer(btn,val);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(button,value){
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(b=>b.disabled=true);
+
+  if(value === correctAnswer){
+    button.classList.add("correct");
+    document.getElementById("soundCorrect").play();
+    score++;
+    document.getElementById("score").textContent = score;
+  }else{
+    button.classList.add("wrong");
+    document.getElementById("soundWrong").play();
+    buttons.forEach(b=>{
+      if(+b.textContent === correctAnswer){
+        b.classList.add("correct");
+      }
+    });
+    // إنهاء اللعبة وعرض الشهادة مباشرة عند الخطأ
+    setTimeout(()=>{
+      document.getElementById("game").style.display="none";
+      document.getElementById("certificate").style.display="block";
+      document.getElementById("finalScore").textContent = score + " / 10";
+    },500);
+  }
+}
+
+function nextQuestion(){
+  qNumber++;
+  document.getElementById("qNum").textContent = qNumber;
+  generateQuestion();
+}
+</script>
+
+</body>
+</html>
